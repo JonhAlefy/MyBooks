@@ -19,6 +19,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Busca todos os livros
      * */
+
+    init {
+        if (repository.getAllBooks().isEmpty()){
+            repository.loadInitialData()
+        }
+    }
     fun getAll() {
         _bookList.value = repository.getAllBooks()
     }

@@ -1,7 +1,9 @@
 package com.devmasterteam.mybooks.repository
 
+
 import android.content.Context
 import com.devmasterteam.mybooks.entity.BookEntity
+
 
 /**
  * Classe responsável por armazenar e manipular os livros.
@@ -9,14 +11,8 @@ import com.devmasterteam.mybooks.entity.BookEntity
  */
 class BookRepository private constructor(context: Context) {
 
-    private var database = BookDatabaseHelper(context)
+    private var database = BookDatabase.getDatabase(context).bookDAO()
 
-    // Lista mutável que armazena os livros
-    private val books = mutableListOf<BookEntity>()
-
-    init {
-       database.readableDatabase
-    }
 
     /**
      * O padrão Singleton garante que uma classe tenha apenas uma instância durante toda a execução do programa.
@@ -44,42 +40,70 @@ class BookRepository private constructor(context: Context) {
         }
     }
 
+    private fun getInitialBooks(): List<BookEntity> {
+        return listOf(
+            BookEntity(1, "To Kill a Mockingbird", "Harper Lee", true, "Ficção"),
+            BookEntity(2, "Dom Casmurro", "Machado de Assis", false, "Romance"),
+            BookEntity(3, "O Hobbit", "J.R.R. Tolkien", true, "Fantasia"),
+            BookEntity(4, "Cem Anos de Solidão", "Gabriel García Márquez", false, "Romance"),
+            BookEntity(5, "O Pequeno Príncipe", "Antoine de Saint-Exupéry", false, "Fantasia"),
+            BookEntity(6, "Crime e Castigo", "Fiódor Dostoiévski", false, "Ficção policial"),
+            BookEntity(7, "Frankenstein", "Mary Shelley", false, "Terror"),
+            BookEntity(8, "Harry Potter e a Pedra Filosofal", "J.K. Rowling", false, "Fantasia"),
+            BookEntity(9, "Neuromancer", "William Gibson", false, "Cyberpunk"),
+            BookEntity(10, "Senhor dos Anéis", "J.R.R. Tolkien", false, "Fantasia"),
+            BookEntity(11, "Drácula", "Bram Stoker", false, "Terror"),
+            BookEntity(12, "Orgulho e Preconceito", "Jane Austen", false, "Romance"),
+            BookEntity(13, "Harry Potter e a Câmara Secreta", "J.K. Rowling", false, "Fantasia"),
+            BookEntity(14, "As Crônicas de Nárnia", "C.S. Lewis", false, "Fantasia"),
+            BookEntity(15, "O Código Da Vinci", "Dan Brown", false, "Mistério"),
+            BookEntity(16, "It: A Coisa", "Stephen King", false, "Terror"),
+            BookEntity(17, "Moby Dick", "Herman Melville", true, "Aventura"),
+            BookEntity(18, "O Nome do Vento", "Patrick Rothfuss", true, "Fantasia"),
+            BookEntity(19, "O Conde de Monte Cristo", "Alexandre Dumas", true, "Aventura"),
+            BookEntity(20, "Os Miseráveis", "Victor Hugo", false, "Romance")
+        )
+    }
+
+    fun loadInitialData(){
+        val books = getInitialBooks()
+        database.insert(books)
+    }
+
     /**
      * Retorna todos os livros armazenados.
      */
     fun getAllBooks(): List<BookEntity> {
-        return books
+        return database.getAllBooks()
     }
 
     /**
      * Retorna todos os livros marcados como favoritos.
      */
     fun getFavoriteBooks(): List<BookEntity> {
-        return books.filter { it.favorite }
+        return database.getFavoriteBooks()
     }
 
     /**
      * Busca um livro pelo ID.
      */
-    fun getBookById(id: Int): BookEntity? {
-        return books.find { it.id == id }
+    fun getBookById(id: Int): BookEntity {
+       return database.getBookById(id)
     }
 
     /**
      * Alterna entre true e false o atributo 'favorite'
      * */
     fun toggleFavoriteStatus(id: Int) {
-        val book = books.find { it.id == id }
-        if (book != null) {
-            // Alterna entre true e false
-            book.favorite = !book.favorite
-        }
+        val book = getBookById(id)
+        book.favorite = !book.favorite
+        database.update(book)
     }
 
     /**
      * Remove um livro pelo ID.
      */
     fun deleteBook(id: Int): Boolean {
-        return books.removeIf { it.id == id }
+        return database.delete(getBookById(id)) > 0
     }
 }
